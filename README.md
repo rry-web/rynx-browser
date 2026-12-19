@@ -195,7 +195,7 @@ only as coloured blocks.
 ```sh
 scripts/check.sh --quick          # formatting, lints and tests
 scripts/check.sh                  # everything CI checks
-scripts/release.sh 0.3.8         # a release, start to finish
+scripts/release.sh 0.3.9         # a release, start to finish
 scripts/i2p_sites.py update       # I2P sites from the registries: then check, search WORDS, new
 scripts/rynx-glasses              # glasses mode, driven by voice (glasses/README.md)
 ```
