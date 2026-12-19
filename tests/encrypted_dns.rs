@@ -22,8 +22,9 @@ async fn names_are_looked_up_encrypted_and_ech_hides_the_site_name() {
     let plain = trace().await;
     assert!(plain.contains("sni=plaintext"), "{plain}");
 
+    // Each provider alone (the setting would fall back to the others if it couldn't be reached)
     for provider in ["quad9", "mullvad", "cloudflare"] {
-        rynx::dns::use_dns(provider);
+        rynx::dns::use_dns_providers(&[provider]);
         let addresses = rynx::dns::resolve("example.com", 443).await.unwrap_or_else(|e| panic!("{provider}: {e}"));
         assert!(!addresses.is_empty(), "{provider}");
         // A public name pointing at this computer is still refused
@@ -36,7 +37,17 @@ async fn names_are_looked_up_encrypted_and_ech_hides_the_site_name() {
     assert!(missing.contains("no such name"), "{missing}");
     rynx::dns::use_dns("https://192.0.2.1/dns-query");
     let unreachable = rynx::dns::resolve("example.com", 443).await.unwrap_err();
+    assert!(unreachable.contains("192.0.2.1 couldn't be reached"), "{unreachable}");
     assert!(unreachable.contains("choose System"), "{unreachable}");
+
+    // One that can't be reached (as a network blocking Quad9 makes it): the next answers, and
+    // the status line is told once
+    let _ = rynx::dns::take_notice();
+    rynx::dns::use_dns_providers(&["https://192.0.2.1/dns-query", "cloudflare"]);
+    let addresses = rynx::dns::resolve("example.com", 443).await.unwrap();
+    assert!(!addresses.is_empty());
+    let notice = rynx::dns::take_notice().unwrap();
+    assert!(notice.contains("192.0.2.1 can't be reached") && notice.contains("through Cloudflare"), "{notice}");
 
     rynx::dns::use_dns("quad9");
     assert!(rynx::ech::key_for("crypto.cloudflare.com").await.is_some(), "Cloudflare publishes an ECH key");

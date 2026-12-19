@@ -149,7 +149,8 @@ pretending to be a browser rynx isn't.
 - **HTTPS everywhere,** with certificates checked by your operating system (revocation too on
   macOS and Windows) and TLS 1.2 or newer.
 - **Encrypted DNS** (through Quad9 by default; Mullvad, Cloudflare, your own provider or the
-  system's resolver in settings): your network can't see or change which sites you look up, and
+  system's resolver in settings; where a network blocks one of the three, the others take over,
+  encrypted too): your network can't see or change which sites you look up, and
   sites that publish a key get their name encrypted as the connection starts too (Encrypted
   Client Hello).
 - **A sandbox** on Linux (Landlock) and macOS (Seatbelt): rynx can write only to its own folders

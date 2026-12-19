@@ -58,8 +58,10 @@ const DOCUMENTED: &[Documented] = &[
         about: "How names are looked up: encrypted (DNS over HTTPS) through \"quad9\" (the default),\n\
                 \"mullvad\", \"cloudflare\" or a provider's https:// address, so your network can't see or\n\
                 change which sites you look up, and sites that publish a key also get their name encrypted\n\
-                as the connection starts (Encrypted Client Hello). \"system\" uses your system's resolver\n\
-                instead (usually your network's, unencrypted), for networks that block encrypted DNS.\n\
+                as the connection starts (Encrypted Client Hello). If a network blocks the provider chosen\n\
+                here, the other two are tried, encrypted too (an https:// address is used alone).\n\
+                \"system\" uses your system's resolver instead (usually your network's, unencrypted), for\n\
+                networks that block encrypted DNS.\n\
                 Not used in I2P mode.",
         examples: &["system", "mullvad", "https://dns.example/dns-query"],
     },

@@ -173,15 +173,15 @@ pub async fn key_for(host: &str) -> Option<Arc<Vec<u8>>> {
     use hickory_resolver::proto::rr::RData;
     use hickory_resolver::proto::rr::rdata::svcb::SvcParamValue;
 
-    let resolver = crate::dns::encrypted().await?;
+    crate::dns::encrypted_provider()?;
     let host = host.trim_end_matches('.').to_ascii_lowercase();
     if let Some((key, at)) = KEYS.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_default().get(&host)
         && at.elapsed() < KEY_LIFETIME
     {
         return key.clone();
     }
-    let answer = resolver.lookup(format!("{}.", host), hickory_resolver::proto::rr::RecordType::HTTPS).await;
-    let key = answer.ok().and_then(|lookup| {
+    let answer = crate::dns::lookup_records(&host, hickory_resolver::proto::rr::RecordType::HTTPS).await;
+    let key = answer.and_then(|lookup| {
         lookup.answers().iter().find_map(|record| match &record.data {
             RData::HTTPS(https) => https.0.svc_params.iter().find_map(|(_, value)| match value {
                 SvcParamValue::EchConfigList(list) if !list.0.is_empty() => Some(Arc::new(list.0.clone())),

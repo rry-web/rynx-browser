@@ -296,6 +296,10 @@ impl App {
             tab.status_message = String::from("Loaded");
             self.hint_cookies_for_sign_in(tab_index);
         }
+        // Another encrypted DNS provider took over (the chosen one is blocked here): said once
+        if let Some(notice) = crate::dns::take_notice() {
+            self.tabs[tab_index].status_message = notice;
+        }
         // A recipe the page didn't have (not on a re-layout of the same one)
         let recipe = self.tabs[tab_index].recipe.as_deref();
         if recipe.is_some() && recipe != had_recipe.as_deref() {

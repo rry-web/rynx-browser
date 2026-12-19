@@ -21,6 +21,13 @@
   in one are left out.
 
 ### Fixed
+- On a network that blocks one encrypted DNS provider (a university's blocked Quad9, the default,
+  and let Mullvad and Cloudflare through), every page failed with "request timed out". Now the
+  other built-in providers are tried in turn, encrypted too and never the network's own DNS; the
+  first that answers is used from then on (the chosen one is tried again after ten minutes), and
+  the status line says so once. A provider is waited for at most 4 seconds, as are the lookups of
+  sites' ECH keys, which waited out all its retries (about 10 seconds) before every first page. A
+  provider of your own (an https:// address) is still the only one used.
 - Images drawn with Kitty graphics (Ghostty, Kitty, WezTerm) showed as a blank space with one
   cell of the picture, and blanked the rest of their first row (a border beside them vanished):
   the rows rynx writes again for text terminals disagree about the width of took the image's
