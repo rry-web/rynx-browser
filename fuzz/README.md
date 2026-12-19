@@ -13,6 +13,7 @@ cargo +nightly fuzz run render fuzz/artifacts/render/crash-...   # replay a cras
 | :--- | :--- | :--- |
 | `render` | any page, whole and in reader mode | no crash; links and jump targets on real lines |
 | `gemtext` | Gemini pages | no crash |
+| `micron` | NomadNet pages | no crash |
 | `gopher` | menus and addresses | selectors never carry line breaks |
 | `feed` | RSS and Atom | no crash; no entity expansion |
 | `anubis` | bot-check pages | the answer only goes back to the page's own site |
