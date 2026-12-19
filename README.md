@@ -15,11 +15,10 @@ Download your system's build from the [releases page](https://github.com/rry-web
 terminal. The builds aren't code-signed yet, so macOS and Windows warn the first time; the release
 notes say how to proceed and how to verify a download. Once installed, rynx updates itself (`U`).
 
-Or with [Rust](https://rustup.rs) 1.90 or newer, from the repository (new versions are released
-on GitHub only; the crate on crates.io is an old one):
+Or with [Rust](https://rustup.rs) 1.90 or newer, from [crates.io](https://crates.io/crates/rynx):
 
 ```sh
-cargo install --locked --git https://github.com/rry-web/rynx-browser rynx
+cargo install --locked rynx
 ```
 
 From source: clone this repository and run `cargo run --release`. Options: `--version`, `--help`,

@@ -134,8 +134,8 @@ time with pictures, by voice or four buttons. Next for it: reading each step alo
   same in `fuzz/`) frees the old builds.
 - **Releasing** needs the person's go-ahead each time, and is run by them
   (`scripts/release.sh X.Y.Z`): it bumps the version, runs every check, pushes, waits for CI and
-  tags; the tag's workflow builds, signs and publishes to GitHub (not crates.io, since 0.3.7: rynx
-  changes too often). A tag can't be moved once pushed, so a failed release moves on to the next
+  tags; the tag's workflow builds, signs and publishes to GitHub and crates.io (0.3.7
+  went to GitHub only). A tag can't be moved once pushed, so a failed release moves on to the next
   version.
 - **Commits:** check `git status` before committing everything; an editor's swap file
   (`.TESTING.md.swp`) once slipped in. `*.swp` is ignored now.

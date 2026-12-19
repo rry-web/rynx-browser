@@ -20,7 +20,14 @@
   an SVG refers to is loaded, neither files on this computer nor addresses, and pictures embedded
   in one are left out.
 
+### Changed
+- Releases are on crates.io again, as well as GitHub: `cargo install --locked rynx` installs the
+  newest, and the updates page tells Cargo installs that command.
+
 ### Fixed
+- Without colour (glasses mode, the `colour` setting or `NO_COLOR`), pictures drawn as text blocks
+  were garbled: only some of their cells kept their shades, and the rest were blanked or inverted.
+- Security updates to the libraries rynx uses (url, serde_json, cookie and curve25519-dalek).
 - On a network that blocks one encrypted DNS provider (a university's blocked Quad9, the default,
   and let Mullvad and Cloudflare through), every page failed with "request timed out". Now the
   other built-in providers are tried in turn, encrypted too and never the network's own DNS; the
