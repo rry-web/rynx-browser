@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.3.8]
 
 ### Added
 - Recipe mode: on a recipe site, `c` shows the recipe a card at a time in place of the page: what
