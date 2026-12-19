@@ -367,6 +367,8 @@ fn glass_08_cooking_a_recipe_by_voice() {
     rynx.wait_for("Ingredients (7 steps)");
     rynx.wait_for("200g plain flour");
     assert_eq!(control.send("status")["mode"], "Recipe");
+    // The picture is drawn a moment after the text
+    rynx.wait_for("▀");
     assert_eq!(rynx.coloured_cells(), vec![], "{}", rynx.screen());
     // The title and status rows stay, around the card
     let rows = rynx.rows();

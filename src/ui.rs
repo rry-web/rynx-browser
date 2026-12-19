@@ -942,8 +942,10 @@ pub fn ui(f: &mut Frame, app: &App) {
 fn without_colour(buffer: &mut ratatui::buffer::Buffer) {
     for cell in buffer.content.iter_mut() {
         // Image cells: Kitty's placeholders carry the image's number as their colour, and other
-        // protocols' cells are marked to be skipped or drawn at a forced width
-        if cell.diff_option != ratatui::buffer::CellDiffOption::None || cell.symbol() == "▀" {
+        // protocols' cells are marked to be skipped or drawn at a forced width. Coloured blocks
+        // ("▀", "▄", or a space where both halves match) are all that's drawn in exact colours.
+        let coloured_block = matches!((cell.fg, cell.bg), (Color::Rgb(..), Color::Rgb(..)));
+        if cell.diff_option != ratatui::buffer::CellDiffOption::None || coloured_block {
             continue;
         }
         if cell.bg != Color::Reset {
@@ -1124,6 +1126,32 @@ fn render_download_prompt(f: &mut Frame, app: &App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn without_colour_leaves_every_cell_of_an_image_alone() {
+        // Lighter above, lighter below, and the same: the library draws each with its own character
+        let mut image = image::RgbImage::new(3, 2);
+        for (x, above, below) in [(0, 200, 50), (1, 50, 200), (2, 90, 90)] {
+            image.put_pixel(x, 0, image::Rgb([above; 3]));
+            image.put_pixel(x, 1, image::Rgb([below; 3]));
+        }
+        let blocks = ratatui_image::protocol::halfblocks::Halfblocks::new(image.into(), (3, 1).into()).unwrap();
+        let mut buffer = ratatui::buffer::Buffer::empty(Rect::new(0, 0, 5, 1));
+        let blocks = ratatui_image::protocol::Protocol::Halfblocks(blocks);
+        ratatui::widgets::Widget::render(ratatui_image::Image::new(&blocks), Rect::new(0, 0, 3, 1), &mut buffer);
+        // Beside it, a selected link, and a block character that's only text
+        buffer[(3, 0)].set_symbol("a").set_bg(Color::Cyan);
+        buffer[(4, 0)].set_symbol("▀").set_fg(Color::Yellow);
+        let before = buffer.clone();
+        assert_eq!((0..3).map(|x| before[(x, 0)].symbol()).collect::<String>(), "▀▄ ");
+
+        without_colour(&mut buffer);
+        for x in 0..3 {
+            assert_eq!(buffer[(x, 0)], before[(x, 0)], "cell {x}");
+        }
+        assert!(buffer[(3, 0)].modifier.contains(Modifier::REVERSED) && buffer[(3, 0)].bg == Color::Reset);
+        assert_eq!(buffer[(4, 0)].fg, Color::Reset);
+    }
 
     #[test]
     fn text_is_cut_to_fit_with_an_ellipsis() {

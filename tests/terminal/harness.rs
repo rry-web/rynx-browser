@@ -294,7 +294,8 @@ impl Rynx {
         self.page_cells(|cell| cell.bgcolor() == vt100::Color::Idx(colour))
     }
 
-    /// Cells anywhere on the screen drawn in a colour, as (row, column)
+    /// Cells anywhere on the screen drawn in a colour, as (row, column), but for pictures: they
+    /// keep theirs without colour, and are all that's drawn in exact (RGB) colours
     pub fn coloured_cells(&self) -> Vec<(u16, u16)> {
         let parser = self.screen.lock().unwrap();
         let screen = parser.screen();
@@ -302,10 +303,10 @@ impl Rynx {
         let mut found = Vec::new();
         for row in 0..rows.get() {
             for col in 0..cols.get() {
-                if screen
-                    .cell(row, col)
-                    .is_some_and(|c| c.fgcolor() != vt100::Color::Default || c.bgcolor() != vt100::Color::Default)
-                {
+                let Some(cell) = screen.cell(row, col) else { continue };
+                let colours = (cell.fgcolor(), cell.bgcolor());
+                let picture = matches!(colours, (vt100::Color::Rgb(..), vt100::Color::Rgb(..)));
+                if !picture && colours != (vt100::Color::Default, vt100::Color::Default) {
                     found.push((row, col));
                 }
             }
