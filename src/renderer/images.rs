@@ -164,9 +164,9 @@ impl DomRenderer {
         let rows_now = row.rows.max(rows);
         let caption_line = row.first_line + rows_now as usize;
         let x = row.next_x;
-        for line_index in row.first_line..row.first_line + rows as usize {
-            pad_line(&mut self.lines[line_index], x);
-            self.lines[line_index].spans.push(Span::raw(" ".repeat(columns as usize)));
+        for line in &mut self.lines[row.first_line..row.first_line + rows as usize] {
+            pad_line(line, x);
+            line.spans.push(Span::raw(" ".repeat(columns as usize)));
         }
         self.image_blocks.push(ImageBlock { image: index, line_index: row.first_line, x, columns, rows });
         // Its caption under it, selectable like any image's

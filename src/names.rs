@@ -57,13 +57,9 @@ fn safe_label(label: &str, ending: Option<Script>) -> bool {
     // Entirely Cyrillic or Greek letters that look Latin ("аррlе"), outside their own endings
     let own_ending = (has(Script::Cyrillic) && ending == Some(Script::Cyrillic))
         || (has(Script::Greek) && ending == Some(Script::Greek));
-    if !own_ending
-        && (has(Script::Cyrillic) || has(Script::Greek))
-        && label.chars().filter(|c| script(*c) != Script::Common).all(|c| LATIN_LOOKALIKES.contains(c))
-    {
-        return false;
-    }
-    true
+    let looks_latin = (has(Script::Cyrillic) || has(Script::Greek))
+        && label.chars().filter(|c| script(*c) != Script::Common).all(|c| LATIN_LOOKALIKES.contains(c));
+    own_ending || !looks_latin
 }
 
 /// How a host is shown: readably if it's safe, and the readable form a risky one would pass for
