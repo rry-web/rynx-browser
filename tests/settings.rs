@@ -251,7 +251,7 @@ fn user_agent_setting_is_checked() {
 #[test]
 fn dns_setting_is_checked() {
     assert_eq!(Settings::default().dns, "quad9", "encrypted unless asked otherwise");
-    for good in ["quad9", "mullvad", "cloudflare", "https://dns.example/dns-query", "system"] {
+    for good in ["quad9", "cloudflare", "https://dns.example/dns-query", "system"] {
         let (settings, problems) = Settings::parse(&format!("dns = {good}"));
         assert_eq!(settings.dns, good);
         assert!(problems.is_empty(), "{problems:?}");
@@ -261,6 +261,11 @@ fn dns_setting_is_checked() {
         assert_eq!(settings.dns, Settings::default().dns, "{bad}");
         assert_eq!(problems.len(), 1, "{bad}");
     }
+    // Mullvad's closed: Quad9 instead, and why
+    let (settings, problems) = Settings::parse("dns = mullvad");
+    assert_eq!(settings.dns, "quad9");
+    assert_eq!(problems.len(), 1);
+    assert!(problems[0].contains("Mullvad's encrypted DNS closed") && problems[0].contains("Quad9"), "{problems:?}");
 }
 
 #[test]

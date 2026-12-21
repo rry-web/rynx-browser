@@ -23,7 +23,7 @@ async fn names_are_looked_up_encrypted_and_ech_hides_the_site_name() {
     assert!(plain.contains("sni=plaintext"), "{plain}");
 
     // Each provider alone (the setting would fall back to the others if it couldn't be reached)
-    for provider in ["quad9", "mullvad", "cloudflare"] {
+    for provider in ["quad9", "cloudflare"] {
         rynx::dns::use_dns_providers(&[provider]);
         let addresses = rynx::dns::resolve("example.com", 443).await.unwrap_or_else(|e| panic!("{provider}: {e}"));
         assert!(!addresses.is_empty(), "{provider}");

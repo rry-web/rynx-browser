@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Mullvad is no longer an encrypted DNS provider: it closed its public encrypted DNS on 2 November
+  2026, so every lookup through it failed. A settings file with `dns = mullvad` now uses Quad9
+  (the default, which Mullvad sends its own users to) and says so when rynx starts; Cloudflare
+  remains the other choice, and the one tried when a network blocks Quad9.
+- Dependencies updated, among them argon2 0.6 (Anubis's argon2id checks are solved exactly as
+  before) and five that their authors had withdrawn (serde and two of its parts, pin-project-lite and async-executor).
+
 ## [0.3.9]
 
 ### Added

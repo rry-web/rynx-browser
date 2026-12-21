@@ -56,14 +56,14 @@ const DOCUMENTED: &[Documented] = &[
     Documented {
         key: "dns",
         about: "How names are looked up: encrypted (DNS over HTTPS) through \"quad9\" (the default),\n\
-                \"mullvad\", \"cloudflare\" or a provider's https:// address, so your network can't see or\n\
-                change which sites you look up, and sites that publish a key also get their name encrypted\n\
+                \"cloudflare\" or a provider's https:// address, so your network can't see or change which\n\
+                sites you look up, and sites that publish a key also get their name encrypted\n\
                 as the connection starts (Encrypted Client Hello). If a network blocks the provider chosen\n\
-                here, the other two are tried, encrypted too (an https:// address is used alone).\n\
+                here, the other is tried, encrypted too (an https:// address is used alone).\n\
                 \"system\" uses your system's resolver instead (usually your network's, unencrypted), for\n\
                 networks that block encrypted DNS.\n\
                 Not used in I2P mode.",
-        examples: &["system", "mullvad", "https://dns.example/dns-query"],
+        examples: &["system", "cloudflare", "https://dns.example/dns-query"],
     },
     Documented {
         key: "system_proxy",
@@ -387,6 +387,13 @@ impl Settings {
                         value.split(',').map(|n| n.trim().to_ascii_lowercase()).filter(|n| !n.is_empty()).collect()
                 }
                 "dns" if crate::dns::is_dns_setting(value) => settings.dns = value.to_string(),
+                "dns" if value == crate::dns::CLOSED_PROVIDER => {
+                    settings.dns = crate::dns::DEFAULT_DNS.to_string();
+                    problems.push(format!(
+                        "line {}: Mullvad's encrypted DNS closed in November 2026, so Quad9 is used instead",
+                        number + 1
+                    ));
+                }
                 "system_proxy" if matches!(value, "on" | "off") => settings.system_proxy = value == "on",
                 "history" if matches!(value, "on" | "off") => settings.save_history = value == "on",
                 "anubis" if matches!(value, "on" | "off") => settings.solve_anubis = value == "on",

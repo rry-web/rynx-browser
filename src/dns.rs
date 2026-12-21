@@ -18,14 +18,14 @@
 //! system, since only it knows them.
 //!
 //! Some networks block one provider and not another (a university's blocked Quad9 and let
-//! Cloudflare and Mullvad through). When the chosen provider is one of the built-in ones and it
+//! Cloudflare through). When the chosen provider is one of the built-in ones and it
 //! can't be reached, the others are tried in turn, encrypted as well; the first that answers is
 //! used from then on (the chosen one is tried again after a while, for the next network), and the
 //! status line says so once. A provider of your own (an address) is the only one used.
 
 use hickory_resolver::TokioResolver;
 use hickory_resolver::config::{NameServerConfig, ResolverConfig, ServerGroup};
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, RwLock};
 
 /// Names are looked up encrypted through Quad9 unless the dns setting says otherwise: a
@@ -37,14 +37,11 @@ pub const DEFAULT_DNS: &str = "quad9";
 pub const DNS_PROVIDERS: &[(&str, &str, ServerGroup<'static>)] = &[
     ("quad9", "Quad9 (Switzerland, non-profit, blocks malware domains)", hickory_resolver::config::QUAD9),
     ("cloudflare", "Cloudflare (1.1.1.1)", hickory_resolver::config::CLOUDFLARE),
-    ("mullvad", "Mullvad (Sweden, no logs)", MULLVAD),
 ];
 
-const MULLVAD: ServerGroup<'static> = ServerGroup {
-    ips: &[IpAddr::V4(Ipv4Addr::new(194, 242, 2, 2)), IpAddr::V6(Ipv6Addr::new(0x2a07, 0xe340, 0, 0, 0, 0, 0, 2))],
-    server_name: "dns.mullvad.net",
-    path: "/dns-query",
-};
+/// Mullvad's encrypted DNS, a provider until it closed on 2 November 2026: a setting naming it
+/// is read as Quad9's, which Mullvad sends its own users to
+pub const CLOSED_PROVIDER: &str = "mullvad";
 
 /// The longest a provider is waited for before the next is asked (a blocked one never answers;
 /// an answer normally comes well within this). Its own servers share it.
@@ -411,8 +408,8 @@ mod tests {
 
     #[test]
     fn a_built_in_provider_falls_back_to_the_others_and_ones_own_doesnt() {
-        assert_eq!(providers_for("quad9"), ["quad9", "cloudflare", "mullvad"]);
-        assert_eq!(providers_for("cloudflare"), ["cloudflare", "quad9", "mullvad"]);
+        assert_eq!(providers_for("quad9"), ["quad9", "cloudflare"]);
+        assert_eq!(providers_for("cloudflare"), ["cloudflare", "quad9"]);
         assert_eq!(providers_for("https://dns.example/dns-query"), ["https://dns.example/dns-query"]);
         assert_eq!(provider_name("quad9"), "Quad9");
         assert_eq!(provider_name("https://dns.example/dns-query"), "dns.example");
@@ -420,7 +417,9 @@ mod tests {
 
     #[test]
     fn the_provider_that_answered_is_kept_and_the_chosen_one_tried_again_later() {
-        let encrypted = Encrypted::new("quad9", providers_for("quad9"));
+        // Three, so "the rest in order" is seen: the built-in two and one of the test's own
+        let providers = ["quad9", "cloudflare", "https://dns.example/dns-query"].map(String::from).to_vec();
+        let encrypted = Encrypted::new("quad9", providers);
         let start = Instant::now();
         assert_eq!(encrypted.order(start), [0, 1, 2], "the chosen one first");
         encrypted.answered(0, start);

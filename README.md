@@ -147,8 +147,8 @@ pretending to be a browser rynx isn't.
   (like the router's console at 127.0.0.1:7070), which you type, and which I2P sites can't link to.
 - **HTTPS everywhere,** with certificates checked by your operating system (revocation too on
   macOS and Windows) and TLS 1.2 or newer.
-- **Encrypted DNS** (through Quad9 by default; Mullvad, Cloudflare, your own provider or the
-  system's resolver in settings; where a network blocks one of the three, the others take over,
+- **Encrypted DNS** (through Quad9 by default; Cloudflare, your own provider or the
+  system's resolver in settings; where a network blocks one of the two, the other takes over,
   encrypted too): your network can't see or change which sites you look up, and
   sites that publish a key get their name encrypted as the connection starts too (Encrypted
   Client Hello).
