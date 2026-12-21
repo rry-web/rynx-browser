@@ -378,7 +378,7 @@ async fn servers_that_redirect_or_fail_are_explained() {
 #[tokio::test]
 #[ignore = "needs the internet"]
 async fn live_mcp_server() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rynx::network::crypto_provider().install_default();
     let http = reqwest::Client::new();
     let client = mcp::Client::default();
     let server = "https://mcp.deepwiki.com/mcp";

@@ -160,7 +160,7 @@ fn self_signed() -> Certificate {
 /// Serve Gemini with `certificate`, answering each request with `respond(request URL)`
 async fn gemini_server(certificate: Certificate, respond: fn(&str) -> String) -> u16 {
     let key = rustls::pki_types::PrivateKeyDer::Pkcs8(certificate.key.into());
-    let config = rustls::ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+    let config = rustls::ServerConfig::builder_with_provider(Arc::new(rynx::network::crypto_provider()))
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_no_client_auth()

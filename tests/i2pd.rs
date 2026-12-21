@@ -301,7 +301,7 @@ async fn the_settings_page_shows_the_router() {
 #[tokio::test]
 #[ignore]
 async fn the_real_i2pd_starts_reports_and_stops() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rynx::network::crypto_provider().install_default();
     // Where rynx keeps it, so a distribution's AppArmor profile for i2pd (which allows ~/.i2pd
     // on Linux) lets it write there
     let dir = rynx::i2pd::data_dir().unwrap().with_file_name(format!("rynx-test-{}", std::process::id()));

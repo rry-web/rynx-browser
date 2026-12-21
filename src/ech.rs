@@ -207,7 +207,7 @@ pub fn tls_config(key: &[u8]) -> Result<rustls::ClientConfig, String> {
     use rustls_platform_verifier::BuilderVerifierExt;
     let config = rustls::client::EchConfig::new(rustls::pki_types::EchConfigListBytes::from(key.to_vec()), SUITES)
         .map_err(|e| format!("The site's ECH key can't be used: {}", e))?;
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(crate::network::crypto_provider());
     let mut tls = rustls::ClientConfig::builder_with_provider(provider)
         .with_ech(rustls::client::EchMode::Enable(config))
         .map_err(|e| e.to_string())?

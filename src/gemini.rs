@@ -166,7 +166,7 @@ async fn request(url: &Url, known_hosts: &Mutex<KnownHosts>, limit: u64) -> Resu
         return Err("Gemini address too long".to_string());
     }
 
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = Arc::new(crate::network::crypto_provider());
     let roots = rustls::RootCertStore::from_iter(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
     let webpki = WebPkiServerVerifier::builder_with_provider(Arc::new(roots), Arc::clone(&provider))
         .build()

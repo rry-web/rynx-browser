@@ -167,7 +167,7 @@ async fn feeds_served_as_xml_open_as_a_page() {
 #[tokio::test]
 #[ignore = "needs the internet"]
 async fn live_feed() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rynx::network::crypto_provider().install_default();
     let body = reqwest::get("https://blog.rust-lang.org/feed.xml").await.unwrap().text().await.unwrap();
     assert!(is_feed(Some("application/atom+xml"), &body));
     let (title, html) = feed_to_html(&body);

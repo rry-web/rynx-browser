@@ -60,6 +60,14 @@ pub enum ContentClass {
     Binary(String),
 }
 
+/// The cryptography behind every TLS connection: ring, which is Rust and assembly. rustls marks
+/// it deprecated because it has no post-quantum key exchange; that needs aws-lc-rs, a C library
+/// rynx has kept out so far (see ech.rs).
+#[allow(deprecated)]
+pub fn crypto_provider() -> rustls::crypto::CryptoProvider {
+    rustls::crypto::ring::default_provider()
+}
+
 pub fn classify_content_type(content_type: Option<&str>) -> ContentClass {
     let mime = content_type.and_then(|ct| ct.split(';').next()).unwrap_or("").trim().to_ascii_lowercase();
     match mime.as_str() {
@@ -312,7 +320,7 @@ impl NetworkManager {
     ) -> Result<rustls::ClientConfig, Box<dyn std::error::Error + Send + Sync>> {
         use rustls_platform_verifier::BuilderVerifierExt;
 
-        let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+        let provider = std::sync::Arc::new(crypto_provider());
         let builder = rustls::ClientConfig::builder_with_provider(provider)
             .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])?;
         let mut config = if use_os_verifier {
@@ -349,7 +357,7 @@ impl NetworkManager {
     ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         // Our clients carry their own TLS config, but a reqwest Client built without one panics
         // when no process-wide crypto provider is installed. Already-installed is fine.
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = crypto_provider().install_default();
 
         // Create all four clients using the build_client helper method
         let client = Self::build_client(

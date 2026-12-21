@@ -280,7 +280,7 @@ async fn web_pages_cannot_start_an_update() {
 #[tokio::test]
 #[ignore = "needs the internet"]
 async fn live_github_release_list_is_read() {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rynx::network::crypto_provider().install_default();
     let manager = rynx::network::NetworkManager::new().unwrap();
     let found = update::check(manager.get_client(false), update::RELEASES_API, true).await.expect("the list is read");
     // Releases before signing began have no SHA256SUMS.sig, so they're never offered
