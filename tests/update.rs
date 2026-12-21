@@ -282,7 +282,16 @@ async fn web_pages_cannot_start_an_update() {
 async fn live_github_release_list_is_read() {
     let _ = rynx::network::crypto_provider().install_default();
     let manager = rynx::network::NetworkManager::new().unwrap();
-    let found = update::check(manager.get_client(false), update::RELEASES_API, true).await.expect("the list is read");
+    let found = match update::check(manager.get_client(false), update::RELEASES_API, true).await {
+        Ok(found) => found,
+        // GitHub limits requests that don't sign in, as rynx's don't, and CI's shared machines
+        // (macOS ones especially) often reach that limit: not a fault in rynx
+        Err(e) if e.contains("403") || e.contains("429") => {
+            println!("skipped: GitHub is limiting requests from here ({e})");
+            return;
+        }
+        Err(e) => panic!("the list is read: {e}"),
+    };
     // Releases before signing began have no SHA256SUMS.sig, so they're never offered
     println!("offered: {:?}", found.map(|r| r.version));
 }
