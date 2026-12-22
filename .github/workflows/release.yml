@@ -28,7 +28,7 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
         with:
           tool: cargo-deny
       - name: Formatting
@@ -85,7 +85,7 @@ jobs:
         if: matrix.test
         run: cargo test --locked --target ${{ matrix.target }}
       # 2.90.19 or newer: GitHub's Windows image lost unzip, which older versions need
-      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2.91.5
         with:
           tool: cargo-auditable,cargo-audit
       # The program carries its exact dependency list (cargo auditable), so anyone can check a
@@ -248,7 +248,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
           toolchain: stable
-      - uses: rust-lang/crates-io-auth-action@c6f97d42243bad5fab37ca0427f495c86d5b1a18 # v1.0.5
+      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: auth
       - name: Publish
         env:
